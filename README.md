@@ -1,5 +1,8 @@
 # FileSure — A Company’s Story
 
+**Live site:** https://varunpasunuri25.github.io/filesure-company-story/  
+**Repository:** https://github.com/varunpasunuri25/filesure-company-story
+
 Interactive web page that turns raw Indian company filings JSON (`Tarangini Packaging Private Limited` sample extract, or any uploaded/pasted JSON) into a clear, audited story for business owners, CAs, and lawyers.
 
 ## Architecture
