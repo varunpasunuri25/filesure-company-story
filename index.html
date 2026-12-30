@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileSure — A Company’s Story</title>
+  <meta name="description" content="Turn raw Indian corporate filings JSON into a clear, audited company story with financial trends, year-by-year timeline, and automated data-quality checks." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c5c'/%3E%3Cpath d='M10 8h8l4 4v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cline x1='12' y1='17' x2='20' y2='17' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='12' y1='21' x2='17' y2='21' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="#top" aria-label="FileSure Company Story">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">filesure</span>
+          <span class="brand-tag">Company Story</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <div class="segmented" role="group" aria-label="Currency display unit">
+          <button type="button" id="unit-lakhs-btn" aria-pressed="true">₹ Lakhs</button>
+          <button type="button" id="unit-crores-btn" aria-pressed="false">₹ Crores</button>
+        </div>
+        <button type="button" id="open-json-modal" class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Load JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <div id="app" aria-live="polite">
+      <section class="state-card">
+        <p>Loading company filings…</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Note on data:</strong> The default Tarangini Packaging Private Limited extract is synthetic sample data — every name and figure is made up.
+        Event-based filings without a <span class="mono">financial_year</span> are mapped using India’s April 1 – March 31 fiscal year. Suspected errors are flagged for review rather than silently altered.
+      </p>
+      <p class="mono" style="font-size:11.5px;">Static client-side audit pipeline · Zero external dependencies</p>
+    </div>
+  </footer>
+
+  <!-- Interactive chart tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="status" aria-hidden="true"></div>
+
+  <!-- Load JSON / Edge-case testing modal -->
+  <div id="json-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="modal-title">Load filings JSON</h2>
+          <p class="section-subtitle" style="margin-top:2px;">Upload a <span class="mono">.json</span> file, paste custom data, or test edge cases below.</p>
+        </div>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="kpi-label" style="margin-bottom:6px;">Quick presets (test edge cases)</div>
+      <div id="preset-grid" class="preset-grid"></div>
+
+      <label for="json-textarea" class="kpi-label" style="display:block;margin-bottom:6px;">Or paste raw JSON</label>
+      <textarea id="json-textarea" class="json-textarea" spellcheck="false" placeholder='{ "company": "...", "filings": [ ... ] }'></textarea>
+
+      <div class="modal-footer">
+        <label class="btn file-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          Upload .json file
+          <input id="json-file-input" type="file" accept=".json,application/json" class="sr-only" />
+        </label>
+        <button type="button" id="modal-apply-btn" class="btn btn-primary">Analyze filings</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
